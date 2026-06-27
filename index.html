@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Tracking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for spreadsheet-like feel */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <div id="loginSection" class="fixed inset-0 bg-slate-950 z-50 flex items-center justify-center">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md m-4 transform transition-all">
+            <div class="text-center mb-6">
+                <div class="inline-block p-3.5 bg-blue-600 rounded-xl text-white mb-3 shadow-md shadow-blue-100">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800">ITSD System Server Tracking</h2>
+                <p class="text-xs text-slate-400 mt-1">Login</p>
+            </div>
+            
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Username</label>
+                    <input type="text" id="usernameInput" required class="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+                    <input type="password" id="passwordInput" required class="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all">
+                </div>
+                <div id="loginError" class="text-rose-500 text-xs hidden font-medium flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    Incorrect account name or password!
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold rounded-lg transition-all text-sm shadow-sm">Login</button>
+            </form>
+            <div class="mt-5 pt-4 border-t border-slate-100 text-center text-[11px] text-slate-400 bg-slate-50/50 rounded-b-xl py-2">
+            </div>
+        </div>
+    </div>
+
+    <div id="mainAppSection" class="hidden">
+        <header class="bg-slate-900 text-white shadow-md sticky top-0 z-10">
+            <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-blue-600 rounded-lg shadow-inner">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-wide">ITSD System Server Tracking</h1>
+                        <p class="text-xs text-slate-400">Account៖ <span id="currentRoleBadge" class="font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-800 text-yellow-400 border border-slate-700"></span></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <button id="adminAddBtn" onclick="openAddModal()" class="w-full sm:w-auto px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-medium rounded-lg shadow-sm transition-all flex items-center justify-center gap-2 hidden">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                        Add a new case
+                    </button>
+                    <button onclick="exportToCSV()" class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-medium rounded-lg shadow-sm transition-all flex items-center justify-center gap-2--------------">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Download as Excel
+                    </button>
+                    <button onclick="handleLogout()" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-300 hover:text-white rounded-lg text-sm transition-all font-medium flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                        Leave
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Total Cases</p>
+                        <h3 class="text-3xl font-bold mt-1 text-slate-800" id="totalCases">0</h3>
+                    </div>
+                    <div class="p-3 bg-blue-50 text-blue-600 rounded-lg">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">In Progress</p>
+                        <h3 class="text-3xl font-bold mt-1 text-amber-600" id="pendingCases">0</h3>
+                    </div>
+                    <div class="p-3 bg-amber-50 text-amber-600 rounded-lg">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Ready & Returned</p>
+                        <h3 class="text-3xl font-bold mt-1 text-emerald-600" id="completedCases">0</h3>
+                    </div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-lg">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Total Revenue</p>
+                        <h3 class="text-3xl font-bold mt-1 text-slate-800" id="totalRevenue">$0.00</h3>
+                    </div>
+                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-lg">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
+                <div class="relative w-full md:max-w-md">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </span>
+                    <input type="text" id="searchInput" oninput="filterCases()" class="w-full pl-10 pr-4 py-2 bg-slate-50 hover:bg-slate-100 focus:bg-white border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 rounded-lg outline-none transition-all text-sm" placeholder="Search by Case Number, Cumstomer Name, Model or Tag...">
+                </div>
+                
+                <div class="flex gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+                    <button onclick="setStatusFilter('all')" id="filter-all" class="px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-900 text-white shadow-sm transition-all whitespace-nowrap">ALL</button>
+                    <button onclick="setStatusFilter('Pending')" id="filter-Pending" class="px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 hover:bg-amber-50 text-slate-600 hover:text-amber-700 transition-all whitespace-nowrap">In Progress</button>
+                    <button onclick="setStatusFilter('Ready')" id="filter-Ready" class="px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition-all whitespace-nowrap">Ready</button>
+                    <button onclick="setStatusFilter('Returned')" id="filter-Returned" class="px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-all whitespace-nowrap">Returned</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse table-auto min-w-[1200px]">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs font-semibold tracking-wider uppercase">
+                                <th class="py-3.5 px-4 sticky left-0 bg-slate-50 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.05)] text-center w-24">Case</th>
+                                <th class="py-3.5 px-4">Customer Name / Contact</th>
+                                <th class="py-3.5 px-4">Device information</th>
+                                <th class="py-3.5 px-4">Accessories</th>
+                                <th class="py-3.5 px-4">Task Description</th>
+                                <th class="py-3.5 px-4">Picker</th>
+                                <th class="py-3.5 px-4">Return</th>
+                                <th class="py-3.5 px-4 text-center">Status</th>
+                                <th class="py-3.5 px-4 text-right">Service fee</th>
+                                <th id="actionHeader" class="py-3.5 px-4 text-center">Activity</th>
+                            </tr>
+                        </thead>
+                        <tbody id="caseTableBody" class="divide-y divide-slate-100 text-sm">
+                            </tbody>
+                    </table>
+                </div>
+                
+                <div id="emptyState" class="hidden py-16 text-center">
+                    <div class="inline-flex items-center justify-center p-3 bg-slate-100 rounded-full text-slate-400 mb-3">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-700">No Server</h3>
+                    <p id="emptyStateDesc" class="text-sm text-slate-400 mt-1">Please click the "Add New Case" button to begin entering data.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="caseModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] overflow-y-auto m-4 transform scale-95 transition-transform duration-300">
+            <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center rounded-t-xl">
+                <h3 id="modalTitle" class="text-lg font-bold">Add a new case</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white transition-all">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <form id="caseForm" onsubmit="saveCase(event)" class="p-6 space-y-5">
+                <input type="hidden" id="caseId">
+                <input type="hidden" id="createdDate">
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">1. Customer information</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Customer name <span class="text-rose-500">*</span></label>
+                            <input type="text" id="custName" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Contact number <span class="text-rose-500">*</span></label>
+                            <input type="text" id="custContact" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">2. Device information</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Model <span class="text-rose-500">*</span></label>
+                            <input type="text" id="deviceModel" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all" placeholder="Ex. Dell PowerEdge R740">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Service Tag / Serial <span class="text-rose-500">*</span></label>
+                            <input type="text" id="serviceTag" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Entry Date</label>
+                            <input type="date" id="entryDate" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all">
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Accessories</label>
+                        <input type="text" id="accessories" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all" placeholder="ឧ. Power Cable, Rail Kit, Rack Ear">
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Task Description <span class="text-rose-500">*</span></label>
+                        <textarea id="taskDesc" required rows="3" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all" placeholder="Describe the problem or service to be performed...."></textarea>
+                    </div>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">3. Pick Up</h4>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Picker Name</label>
+                                <input type="text" id="pickerName" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Pick Up Date</label>
+                                <input type="date" id="pickUpDate" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">4. Return</h4>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Returned By</label>
+                                <input type="text" id="returnBy" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Return Date</label>
+                                <input type="date" id="returnDate" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status <span class="text-rose-500">*</span></label>
+                        <select id="caseStatus" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all">
+                            <option value="Pending">In Progress</option>
+                            <option value="Ready">Ready for Return</option>
+                            <option value="Returned">Returned</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Charge Amount ($) </label>
+                        <input type="number" step="0.01" id="chargeAmount" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-4">
+                    <button type="button" onclick="closeModal()" class="px-5 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium rounded-lg text-sm transition-all">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-medium rounded-lg text-sm shadow-sm transition-all">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-10 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl border border-slate-800 flex items-center gap-3">
+            <span id="toastIcon"></span>
+            <span id="toastMessage" class="text-sm font-medium">Message</span>
+        </div>
+    </div>
+
+    <div id="confirmDialog" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-sm m-4 p-5 text-center transform scale-95 transition-transform duration-300">
+            <div class="inline-flex items-center justify-center p-3 bg-red-50 text-red-600 rounded-full mb-3">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <h4 class="text-base font-bold text-slate-800">Are you sure you want to delete?</h4>
+            <p class="text-sm text-slate-500 mt-1 mb-4">This case data will be lost forever.</p>
+            <div class="flex justify-center gap-2">
+                <button onclick="closeConfirmDialog()" class="px-4 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-lg text-sm transition-all font-medium">Cancel</button>
+                <button id="confirmDeleteBtn" class="px-4 py-2 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white rounded-lg text-sm transition-all font-medium">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default Sample Data to let application look beautiful immediately
+        const defaultCases = [
+            {
+                id: "case-001",
+                caseNum: "ITSD-001",
+                custName: "ក្រុមហ៊ុន អង្គរ ថេក",
+                custContact: "012 999 888",
+                deviceModel: "Dell PowerEdge R740",
+                serviceTag: "7G8H9J1",
+                entryDate: "2026-06-20",
+                accessories: "Rail Kit, 2x Power Cords",
+                taskDesc: "ដំឡើង Hard Disk SSD 2TB ចំនួន 2គ្រាប់ បន្ថែម និងរៀបចំ RAID-1",
+                pickerName: "សុខា",
+                pickUpDate: "2026-06-20",
+                returnBy: "ម៉ានិត",
+                returnDate: "2026-06-22",
+                caseStatus: "Returned",
+                chargeAmount: 120.00,
+                createdDate: "2026-06-20"
+            },
+            {
+                id: "case-002",
+                caseNum: "ITSD-002",
+                custName: "ហាងលក់ទំនិញ ភ្នំពេញ",
+                custContact: "093 555 123",
+                deviceModel: "HP ProLiant DL360 Gen10",
+                serviceTag: "HPG10-456",
+                entryDate: "2026-06-24",
+                accessories: "តែម៉ាស៊ីនទទេ",
+                taskDesc: "Server ឧស្សាហ៍រលត់ខ្លួនឯង (Overheating)។ ត្រូវការប្តូរ Thermal Paste និងសម្អាតកង្ហារ",
+                pickerName: "វិបុល",
+                pickUpDate: "2026-06-24",
+                returnBy: "",
+                returnDate: "",
+                caseStatus: "Pending",
+                chargeAmount: 45.00,
+                createdDate: "2026-06-24"
+            },
+            {
+                id: "case-003",
+                caseNum: "ITSD-003",
+                custName: "មន្ទីរពេទ្យ សម្ភពជោគជ័យ",
+                custContact: "088 777 666",
+                deviceModel: "Lenovo ThinkSystem SR650",
+                serviceTag: "LNV-SR650-99",
+                entryDate: "2026-06-25",
+                accessories: "Bezel, Keys",
+                taskDesc: "ដំឡើងប្រព័ន្ធប្រតិបត្តិការ Windows Server 2022 Standard និង Configure Domain Controller (AD)",
+                pickerName: "ពិសិដ្ឋ",
+                pickUpDate: "2026-06-25",
+                returnBy: "ពិសិដ្ឋ",
+                returnDate: "2026-06-27",
+                caseStatus: "Ready",
+                chargeAmount: 150.00,
+                createdDate: "2026-06-25"
+            }
+        ];
+
+        // Core State
+        let cases = [];
+        let currentFilter = 'all';
+        let deleteTargetId = null;
+        let currentRole = localStorage.getItem('app_login_role') || null; // Keep Login Status in Browser
+
+        // On Load, check authentication status and initial data
+        window.addEventListener('load', () => {
+            const storedCases = localStorage.getItem('server_cases');
+            if (storedCases) {
+                cases = JSON.parse(storedCases);
+            } else {
+                cases = defaultCases;
+                localStorage.setItem('server_cases', JSON.stringify(cases));
+            }
+
+            // Check if you have been logged in or not
+            if (currentRole) {
+                showMainApp();
+            } else {
+                document.getElementById('loginSection').classList.remove('hidden');
+                document.getElementById('mainAppSection').classList.add('hidden');
+            }
+        });
+
+        // Login control function
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('usernameInput').value.trim();
+            const p = document.getElementById('passwordInput').value;
+            const err = document.getElementById('loginError');
+
+            if (u === 'admin' && p === 'password123') {
+                currentRole = 'admin';
+            } else if (u === 'user' && p === 'user123') {
+                currentRole = 'user';
+            } else {
+                err.classList.remove('hidden');
+                return;
+            }
+
+            err.classList.add('hidden');
+            localStorage.setItem('app_login_role', currentRole);
+            showMainApp();
+            showToast("Login successful!", true);
+        }
+
+        // មុខងារចាកចេញ (Logout)
+        function handleLogout() {
+            localStorage.removeItem('app_login_role');
+            currentRole = null;
+            document.getElementById('usernameInput').value = '';
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('mainAppSection').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+        }
+
+        // Show the main application panel and set button visibility according to Role
+        function showMainApp() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('mainAppSection').classList.remove('hidden');
+            document.getElementById('currentRoleBadge').innerText = currentRole === 'admin' ? 'Admin' : 'User';
+
+            const adminAddBtn = document.getElementById('adminAddBtn');
+            const actionHeader = document.getElementById('actionHeader');
+            const emptyStateDesc = document.getElementById('emptyStateDesc');
+
+            if (currentRole === 'admin') {
+                adminAddBtn.classList.remove('hidden');
+                actionHeader.classList.remove('hidden');
+                emptyStateDesc.innerHTML = 'Please click the "Add New Case" button to begin entering data.';
+            } else {
+                adminAddBtn.classList.add('hidden');
+                actionHeader.classList.add('hidden'); // Hide the Activity Column completely for User accounts
+                emptyStateDesc.innerHTML = 'Your account only has permission to view the data.';
+            }
+
+            renderApp();
+        }
+
+        // Main Rendering Pipeline
+        function renderApp() {
+            renderDashboard();
+            renderTable();
+        }
+
+        // Dashboard Stat Cards Logic
+        function renderDashboard() {
+            const total = cases.length;
+            const pending = cases.filter(c => c.caseStatus === 'Pending').length;
+            const completed = cases.filter(c => c.caseStatus === 'Ready' || c.caseStatus === 'Returned').length;
+            const revenue = cases.reduce((acc, curr) => acc + (parseFloat(curr.chargeAmount) || 0), 0);
+
+            document.getElementById('totalCases').innerText = total;
+            document.getElementById('pendingCases').innerText = pending;
+            document.getElementById('completedCases').innerText = completed;
+            document.getElementById('totalRevenue').innerText = `$${revenue.toFixed(2)}`;
+        }
+
+        // Dynamic Table Rendering with Search / Filter Applied
+        function renderTable() {
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = cases.filter(c => {
+                const matchesSearch = 
+                    c.caseNum.toLowerCase().includes(searchVal) ||
+                    c.custName.toLowerCase().includes(searchVal) ||
+                    c.deviceModel.toLowerCase().includes(searchVal) ||
+                    c.serviceTag.toLowerCase().includes(searchVal) ||
+                    c.taskDesc.toLowerCase().includes(searchVal);
+
+                const matchesFilter = currentFilter === 'all' || c.caseStatus === currentFilter;
+                return matchesSearch && matchesFilter;
+            });
+
+            const tbody = document.getElementById('caseTableBody');
+            const emptyState = document.getElementById('emptyState');
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            // Generate Spreadsheet Rows
+            filtered.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/80 transition-all border-b border-slate-100 group";
+
+                let statusBadge = '';
+                if (c.caseStatus === 'Pending') {
+                    statusBadge = `<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-50 text-amber-700 border border-amber-200">In Progress</span>`;
+                } else if (c.caseStatus === 'Ready') {
+                    statusBadge = `<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Ready</span>`;
+                } else {
+                    statusBadge = `<span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200">Returned</span>`;
+                }
+
+                const priceFormatted = c.chargeAmount ? `$${parseFloat(c.chargeAmount).toFixed(2)}` : '$0.00';
+
+                // Create Action Cell based on Role (if User does not show Edit or Delete buttons)
+                let actionCell = '';
+                if (currentRole === 'admin') {
+                    actionCell = `
+                        <td class="py-3 px-4 text-center">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="editCase('${c.id}')" class="p-1.5 bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-600 rounded-md transition-all" title="កែប្រែ">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                </button>
+                                <button onclick="confirmDelete('${c.id}')" class="p-1.5 bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 rounded-md transition-all" title="លុប">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            </div>
+                        </td>`;
+                } else {
+                    actionCell = `<td class="py-3 px-4 text-center text-slate-400"><i>គ្មានសិទ្ធិ</i></td>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-blue-600 sticky left-0 bg-white group-hover:bg-slate-50 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.02)] text-center">${c.caseNum}</td>
+                    <td class="py-3 px-4">
+                        <div class="font-bold text-slate-800">${c.custName}</div>
+                        <div class="text-xs text-slate-500">${c.custContact}</div>
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="font-medium text-slate-700">${c.deviceModel}</div>
+                        <div class="text-xs text-slate-500 font-mono">Tag: ${c.serviceTag}</div>
+                        <div class="text-xs text-slate-400 mt-1">Entry day៖ ${formatDateKhmer(c.entryDate)}</div>
+                    </td>
+                    <td class="py-3 px-4 text-xs text-slate-600 max-w-xs truncate" title="${c.accessories || '-'}">${c.accessories || '<i class="text-slate-400">No</i>'}</td>
+                    <td class="py-3 px-4 text-xs text-slate-600 max-w-sm truncate" title="${c.taskDesc}">${c.taskDesc}</td>
+                    <td class="py-3 px-4 text-xs">
+                        ${c.pickerName ? `
+                            <div class="font-medium text-slate-700">${c.pickerName}</div>
+                            <div class="text-slate-400">${formatDateKhmer(c.pickUpDate)}</div>
+                        ` : '<span class="text-slate-400">-</span>'}
+                    </td>
+                    <td class="py-3 px-4 text-xs">
+                        ${c.returnBy ? `
+                            <div class="font-medium text-slate-700">${c.returnBy}</div>
+                            <div class="text-slate-400">${formatDateKhmer(c.returnDate)}</div>
+                        ` : '<span class="text-slate-400">-</span>'}
+                    </td>
+                    <td class="py-3 px-4 text-center">${statusBadge}</td>
+                    <td class="py-3 px-4 text-right font-bold text-slate-800">${priceFormatted}</td>
+                    ${actionCell}
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Live filtering logic
+        function filterCases() {
+            renderTable();
+        }
+
+        // Set Tab Filters (All, Pending, etc)
+        function setStatusFilter(filterType) {
+            currentFilter = filterType;
+            
+            ['all', 'Pending', 'Ready', 'Returned'].forEach(f => {
+                const btn = document.getElementById(`filter-${f}`);
+                if (f === filterType) {
+                    btn.className = "px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-900 text-white shadow-sm transition-all whitespace-nowrap";
+                } else {
+                    btn.className = "px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition-all whitespace-nowrap";
+                }
+            });
+
+            renderTable();
+        }
+
+        // Modal triggers
+        function openAddModal() {
+            if (currentRole !== 'admin') {
+                showToast("You do not have permission to add data!", false);
+                return;
+            }
+            document.getElementById('modalTitle').innerText = "Add a new case";
+            document.getElementById('caseForm').reset();
+            document.getElementById('caseId').value = "";
+            document.getElementById('createdDate').value = "";
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('entryDate').value = today;
+
+            const modal = document.getElementById('caseModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('div').classList.remove('scale-95');
+            }, 50);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('caseModal');
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Edit Mode
+        function editCase(id) {
+            if (currentRole !== 'admin') {
+                showToast("You do not have permission to modify the data!", false);
+                return;
+            }
+            const target = cases.find(c => c.id === id);
+            if (!target) return;
+
+            document.getElementById('modalTitle').innerText = "Edit Case Information - " + target.caseNum;
+            document.getElementById('caseId').value = target.id;
+            document.getElementById('createdDate').value = target.createdDate || "";
+            document.getElementById('custName').value = target.custName;
+            document.getElementById('custContact').value = target.custContact;
+            document.getElementById('deviceModel').value = target.deviceModel;
+            document.getElementById('serviceTag').value = target.serviceTag;
+            document.getElementById('entryDate').value = target.entryDate;
+            document.getElementById('accessories').value = target.accessories || "";
+            document.getElementById('taskDesc').value = target.taskDesc;
+            document.getElementById('pickerName').value = target.pickerName || "";
+            document.getElementById('pickUpDate').value = target.pickUpDate || "";
+            document.getElementById('returnBy').value = target.returnBy || "";
+            document.getElementById('returnDate').value = target.returnDate || "";
+            document.getElementById('caseStatus').value = target.caseStatus;
+            document.getElementById('chargeAmount').value = target.chargeAmount || "";
+
+            const modal = document.getElementById('caseModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('div').classList.remove('scale-95');
+            }, 50);
+        }
+
+        // Save Operation (Create / Update)
+        function saveCase(event) {
+            event.preventDefault();
+            if (currentRole !== 'admin') {
+                showToast("You do not have permission to save the data!", false);
+                return;
+            }
+
+            const id = document.getElementById('caseId').value;
+            const custName = document.getElementById('custName').value.trim();
+            const custContact = document.getElementById('custContact').value.trim();
+            const deviceModel = document.getElementById('deviceModel').value.trim();
+            const serviceTag = document.getElementById('serviceTag').value.trim();
+            const entryDate = document.getElementById('entryDate').value;
+            const accessories = document.getElementById('accessories').value.trim();
+            const taskDesc = document.getElementById('taskDesc').value.trim();
+            const pickerName = document.getElementById('pickerName').value.trim();
+            const pickUpDate = document.getElementById('pickUpDate').value;
+            const returnBy = document.getElementById('returnBy').value.trim();
+            const returnDate = document.getElementById('returnDate').value;
+            const caseStatus = document.getElementById('caseStatus').value;
+            const chargeAmount = parseFloat(document.getElementById('chargeAmount').value) || 0;
+
+            if (id) {
+                const index = cases.findIndex(c => c.id === id);
+                if (index !== -1) {
+                    cases[index] = {
+                        ...cases[index],
+                        custName,
+                        custContact,
+                        deviceModel,
+                        serviceTag,
+                        entryDate,
+                        accessories,
+                        taskDesc,
+                        pickerName,
+                        pickUpDate,
+                        returnBy,
+                        returnDate,
+                        caseStatus,
+                        chargeAmount
+                    };
+                    showToast("Case updated successfully!", true);
+                }
+            } else {
+                const nextNum = cases.length > 0 
+                    ? Math.max(...cases.map(c => {
+                        const parts = c.caseNum.split('-');
+                        return parseInt(parts[2]) || 0;
+                    })) + 1 
+                    : 1;
+                
+                const paddedNum = String(nextNum).padStart(3, '0');
+                const caseNum = `ITSD-${paddedNum}`;
+
+                const newCase = {
+                    id: 'case-' + Date.now(),
+                    caseNum,
+                    custName,
+                    custContact,
+                    deviceModel,
+                    serviceTag,
+                    entryDate,
+                    accessories,
+                    taskDesc,
+                    pickerName,
+                    pickUpDate,
+                    returnBy,
+                    returnDate,
+                    caseStatus,
+                    chargeAmount,
+                    createdDate: new Date().toISOString().split('T')[0]
+                };
+
+                cases.unshift(newCase);
+                showToast("New Case created successfully!", true);
+            }
+
+            localStorage.setItem('server_cases', JSON.stringify(cases));
+            closeModal();
+            renderApp();
+        }
+
+        // Custom Confirm Dialog
+        function confirmDelete(id) {
+            if (currentRole !== 'admin') {
+                showToast("You do not have the right to delete data!", false);
+                return;
+            }
+            deleteTargetId = id;
+            const dialog = document.getElementById('confirmDialog');
+            dialog.classList.remove('hidden');
+            setTimeout(() => {
+                dialog.classList.remove('opacity-0');
+                dialog.querySelector('div').classList.remove('scale-95');
+            }, 50);
+
+            document.getElementById('confirmDeleteBtn').onclick = executeDelete;
+        }
+
+        function closeConfirmDialog() {
+            const dialog = document.getElementById('confirmDialog');
+            dialog.classList.add('opacity-0');
+            dialog.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                dialog.classList.add('hidden');
+            }, 300);
+            deleteTargetId = null;
+        }
+
+        function executeDelete() {
+            if (currentRole !== 'admin') return;
+            if (deleteTargetId) {
+                cases = cases.filter(c => c.id !== deleteTargetId);
+                localStorage.setItem('server_cases', JSON.stringify(cases));
+                renderApp();
+                showToast("Case successfully deleted!", false);
+            }
+            closeConfirmDialog();
+        }
+
+        // Toast helper for user response feedback
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const msg = document.getElementById('toastMessage');
+
+            msg.innerText = message;
+            
+            if (isSuccess) {
+                icon.innerHTML = `<svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else {
+                icon.innerHTML = `<svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>`;
+            }
+
+            toast.classList.remove('translate-y-10', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+            }, 3000);
+        }
+
+        // Export To Google Sheets/CSV Compatible format (Supports Khmer Unicode)
+        function exportToCSV() {
+            if (cases.length === 0) {
+                showToast("No data to download!", false);
+                return;
+            }
+
+            const headers = [
+                "Case Number", "Customer Name", "Contact", "Model", "Service Tag", 
+                "Accessories", "Entry Date", "Task Description", "Picker Name", 
+                "Pick Up Date", "Returned By", "Return Date", "Charge", "Status"
+            ];
+
+            let csvContent = "";
+            csvContent += headers.join(",") + "\n";
+
+            cases.forEach(c => {
+                const row = [
+                    c.caseNum,
+                    `"${c.custName.replace(/"/g, '""')}"`,
+                    `"${c.custContact.replace(/"/g, '""')}"`,
+                    `"${c.deviceModel.replace(/"/g, '""')}"`,
+                    c.serviceTag,
+                    `"${(c.accessories || '').replace(/"/g, '""')}"`,
+                    c.entryDate,
+                    `"${c.taskDesc.replace(/"/g, '""')}"`,
+                    `"${(c.pickerName || '').replace(/"/g, '""')}"`,
+                    c.pickUpDate || '',
+                    `"${(c.returnBy || '').replace(/"/g, '""')}"`,
+                    c.returnDate || '',
+                    c.chargeAmount,
+                    c.caseStatus
+                ];
+                csvContent += row.join(",") + "\n";
+            });
+
+            const blob = new Blob(["\ufeff" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Server_Service_Tracker_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Download file ready!", true);
+        }
+
+        // Utility to format date in readable format
+        function formatDateKhmer(dateStr) {
+            if (!dateStr) return "-";
+            const parts = dateStr.split('-');
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+    </script>
+</body>
+</html>
